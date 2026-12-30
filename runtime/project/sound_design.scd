@@ -1,4 +1,4 @@
-// 36-second stereo ambience/SFX render for the 9-scene short.
+// Deterministic 36-second SuperCollider ambience render.
 (
 s.waitForBoot({
     var outPath = thisProcess.nowExecutingPath.dirname +/+ "audio/supercollider_sfx.wav";
@@ -6,8 +6,7 @@ s.waitForBoot({
     SynthDef(\softWind, { |out=0, amp=0.045|
         var n = PinkNoise.ar(0.25) + BrownNoise.ar(0.2);
         var sig = LPF.ar(n, LFNoise1.kr(0.12).range(250, 850));
-        sig = sig * SinOsc.kr(0.08).range(0.35, 0.8) * amp;
-        Out.ar(out, (sig ! 2));
+        Out.ar(out, (sig * SinOsc.kr(0.08).range(0.35, 0.8) * amp) ! 2);
     }).add;
     SynthDef(\birds, { |out=0, amp=0.025, freq=2200|
         var env = EnvGen.kr(Env.perc(0.01, 0.28), doneAction: 2);
@@ -15,8 +14,7 @@ s.waitForBoot({
         Out.ar(out, ((SinOsc.ar(f) + SinOsc.ar(f*1.51)*0.25) * env * amp) ! 2);
     }).add;
     SynthDef(\rainBed, { |out=0, amp=0.075|
-        var n = WhiteNoise.ar;
-        var rain = HPF.ar(n, 1800) * LFNoise1.kr(7).range(0.15, 0.8);
+        var rain = HPF.ar(WhiteNoise.ar, 1800) * LFNoise1.kr(7).range(0.15, 0.8);
         Out.ar(out, (rain * amp) ! 2);
     }).add;
     SynthDef(\footstep, { |out=0, amp=0.075|
@@ -43,13 +41,13 @@ s.waitForBoot({
         [21.0,27.0,34.5].do { |t|
             SystemClock.sched(t, { Synth(\magicChime); nil; });
         };
-        SystemClock.sched(duration, {
-            wind.free;
-            s.stopRecording;
-            1.0.wait;
-            0.exit;
-            nil;
-        });
-    }).play;
+        duration.wait;
+        wind.free;
+        s.stopRecording;
+        1.5.wait;
+        s.quit;
+        1.0.wait;
+        0.exit;
+    }).play(SystemClock);
 });
 )
