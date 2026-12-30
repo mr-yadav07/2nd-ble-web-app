@@ -1,0 +1,20 @@
+[
+  {"scene":1,"speaker":"girl","style":"F1","text":"[bright] अरे... ये किताबें भी हमारी तरह हवा में उड़ना चाहती हैं क्या?"},
+  {"scene":1,"speaker":"boy","style":"M1","text":"[playful] शायद इन्हें भी हमारी कहानी पढ़नी है।"},
+  {"scene":2,"speaker":"girl","style":"F1","text":"[soft] बारिश तेज़ हो गई... छाता थोड़ा मेरी तरफ करोगे?"},
+  {"scene":2,"speaker":"boy","style":"M1","text":"[warm] छाता तो छोटा है, पर कोशिश पूरी है।"},
+  {"scene":3,"speaker":"girl","style":"F1","text":"[curious] तुम हमेशा इतना धीरे क्यों चलते हो?"},
+  {"scene":3,"speaker":"boy","style":"M1","text":"[teasing] ताकि तुम्हारे साथ ये रास्ता थोड़ा लंबा हो जाए।"},
+  {"scene":4,"speaker":"boy","style":"M1","text":"[excited] देखो! नदी के उस पार वाला नज़ारा कितना खूबसूरत है!"},
+  {"scene":4,"speaker":"girl","style":"F1","text":"[happy] नज़ारा अच्छा है... लेकिन तुम्हारा एक्साइटमेंट उससे भी ज़्यादा। [laugh]"},
+  {"scene":5,"speaker":"boy","style":"M1","text":"[gentle] तुम्हारे लिए... रास्ते में ये छोटा-सा फूल मिला।"},
+  {"scene":5,"speaker":"girl","style":"F1","text":"[shy] इतना प्यारा है... बिल्कुल तुम्हारी तरह।"},
+  {"scene":6,"speaker":"girl","style":"F1","text":"[playful] और ये सैंडविच किसने बनाया? शेफ साहब, सच-सच बताना!"},
+  {"scene":6,"speaker":"boy","style":"M1","text":"[proud] मैंने! बस खाने के बाद रेटिंग देना... ज़्यादा सख़्त मत होना।"},
+  {"scene":7,"speaker":"girl","style":"F1","text":"[laugh] हा हा! अच्छा है... बस थोड़ा-सा टेढ़ा है!"},
+  {"scene":7,"speaker":"boy","style":"M1","text":"[laugh] दिल से बनाया है, ज्योमेट्री से नहीं!"},
+  {"scene":8,"speaker":"girl","style":"F1","text":"[curious] अगर आज का दिन कभी ख़त्म ही न हो तो?"},
+  {"scene":8,"speaker":"boy","style":"M1","text":"[soft] तो मैं कल भी तुम्हारे साथ यहीं रहूँगा।"},
+  {"scene":9,"speaker":"girl","style":"F1","text":"[happy] पक्का? फिर तो ये पिकनिक हर साल होगी!"},
+  {"scene":9,"speaker":"boy","style":"M1","text":"[warm] हर साल नहीं... हर मौका मिलने पर। [laugh]"}
+]
