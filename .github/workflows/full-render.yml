@@ -36,15 +36,33 @@ jobs:
           python runtime/project/generate_dialogue.py
           test "$(find runtime/output/dialogue -maxdepth 1 -name '*.wav' | wc -l)" -eq 18
       - name: Render SuperCollider soundscape
+        timeout-minutes: 3
+        shell: bash
         run: |
-          mkdir -p runtime/project/audio
-          (jackd -d dummy -r 48000 -p 1024 > /tmp/jackd.log 2>&1 &)
-          for i in $(seq 1 20); do
-            jack_lsp >/dev/null 2>&1 && break
+          set -Eeuo pipefail
+          mkdir -p runtime/project/audio runtime/output
+          rm -f runtime/project/audio/supercollider_sfx.wav
+          jackd -d dummy -r 48000 -p 1024 > /tmp/jackd.log 2>&1 &
+          JACK_PID=$!
+          trap 'kill "$JACK_PID" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 30); do
+            if jack_lsp >/dev/null 2>&1; then ready=1; break; fi
+            if ! kill -0 "$JACK_PID" 2>/dev/null; then
+              cat /tmp/jackd.log
+              echo "JACK dummy server exited before becoming ready"
+              exit 1
+            fi
             sleep 1
           done
-          QT_QPA_PLATFORM=offscreen sclang -D runtime/project/sound_design.scd
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/jackd.log
+            echo "JACK server readiness timed out"
+            exit 1
+          fi
+          timeout --signal=TERM --kill-after=10s 150s env QT_QPA_PLATFORM=offscreen sclang -D runtime/project/sound_design.scd
           test -s runtime/project/audio/supercollider_sfx.wav
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 runtime/project/audio/supercollider_sfx.wav
           cp runtime/project/audio/supercollider_sfx.wav runtime/output/
       - name: Assemble final MP4
         run: |
