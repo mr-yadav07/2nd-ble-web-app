@@ -38,7 +38,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
 
       - name: Fetch official archived Supertonic source
         run: |
@@ -58,17 +57,18 @@ jobs:
           python -m pip install -r py/requirements.txt
 
       - name: Generate Hindi male and female voice smoke tests
-        working-directory: runtime/supertonic
+        working-directory: runtime/supertonic/py
         run: |
-          mkdir -p ../output
-          python py/example_onnx.py \
+          mkdir -p results
+          python example_onnx.py \
             --n-test 1 \
-            --voice-style assets/voice_styles/M1.json assets/voice_styles/F1.json \
+            --voice-style ../assets/voice_styles/M1.json ../assets/voice_styles/F1.json \
             --text "नमस्ते, आज का दिन कितना खूबसूरत है।" "अरे, सच में! मुझे भी बहुत अच्छा लग रहा है।" \
             --lang hi hi \
             --batch
-          find py/results -maxdepth 1 -type f -name '*.wav' -print
-          cp py/results/*.wav ../output/
+          test -n "$(find results -maxdepth 1 -type f -name '*.wav' -print -quit)"
+          mkdir -p ../../output
+          cp results/*.wav ../../output/
 
       - name: Record runtime report
         if: always()
