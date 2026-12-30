@@ -64,6 +64,16 @@ jobs:
           test -s runtime/project/audio/supercollider_sfx.wav
           ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 runtime/project/audio/supercollider_sfx.wav
           cp runtime/project/audio/supercollider_sfx.wav runtime/output/
+      - name: Preserve generated audio for final assembly
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cherry-blossom-rendered-audio
+          path: |
+            runtime/output/dialogue/*.wav
+            runtime/output/supercollider_sfx.wav
+          if-no-files-found: error
+          retention-days: 7
       - name: Assemble final MP4
         run: |
           test -s runtime/project/visual_preview.mp4
