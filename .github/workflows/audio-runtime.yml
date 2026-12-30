@@ -1,0 +1,97 @@
+name: Prepare Audio Runtime
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/audio-runtime.yml"
+      - "runtime/**"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audio-runtime-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prepare-audio-runtime:
+    name: Install and verify TTS + audio tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout workspace
+        uses: actions/checkout@v4
+
+      - name: Install system audio tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg libsndfile1 supercollider-language supercollider-server
+          ffmpeg -version | head -n 2
+          sclang -v
+          scsynth -v
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Fetch official archived Supertonic source
+        run: |
+          git clone --depth 1 https://github.com/supertone-oss-archive/supertonic.git runtime/supertonic
+          python -m pip install --upgrade pip huggingface_hub
+
+      - name: Download pinned Supertonic 3 ONNX model
+        working-directory: runtime/supertonic
+        run: |
+          hf download supertone-oss-archive/supertonic-3 \
+            --revision aafc6e32416a594460b32413efc49d7fe4ce6d46 \
+            --local-dir assets
+
+      - name: Install ONNX inference dependencies
+        working-directory: runtime/supertonic
+        run: |
+          python -m pip install -r py/requirements.txt
+
+      - name: Generate Hindi male and female voice smoke tests
+        working-directory: runtime/supertonic
+        run: |
+          mkdir -p ../output
+          python py/example_onnx.py \
+            --n-test 1 \
+            --voice-style assets/voice_styles/M1.json assets/voice_styles/F1.json \
+            --text "नमस्ते, आज का दिन कितना खूबसूरत है।" "अरे, सच में! मुझे भी बहुत अच्छा लग रहा है।" \
+            --lang hi hi \
+            --batch
+          find py/results -maxdepth 1 -type f -name '*.wav' -print
+          cp py/results/*.wav ../output/
+
+      - name: Record runtime report
+        if: always()
+        run: |
+          mkdir -p runtime-report
+          {
+            echo "Audio runtime preparation report"
+            echo "UTC: $(date -u +%FT%TZ)"
+            echo "Python: $(python --version 2>&1 || true)"
+            echo "FFmpeg: $(ffmpeg -version 2>&1 | head -n 1 || true)"
+            echo "SuperCollider language: $(sclang -v 2>&1 | head -n 1 || true)"
+            echo "SuperCollider server: $(scsynth -v 2>&1 | head -n 1 || true)"
+            echo "Supertonic WAV outputs:"
+            find runtime/output -type f -name '*.wav' -printf '%p (%s bytes)\n' 2>/dev/null || true
+          } > runtime-report/report.txt
+
+      - name: Upload audio and runtime report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-runtime-report
+          path: |
+            runtime/output/*.wav
+            runtime-report/report.txt
+          if-no-files-found: warn
+          retention-days: 7
